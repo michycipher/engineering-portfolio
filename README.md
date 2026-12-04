@@ -10,16 +10,15 @@ I build reliable, data-intensive financial and operational interfaces, focusing 
 
 I built MarketTrace to inspect market depth, trades, and feed health in one terminal. The hosted demo streams synthetic BTC/USDT, ETH/USDT, and SOL/USDT events through the ingestor, Redis, and WebSocket gateway. It can take about a minute to wake after inactivity.
 
-**[Open the streaming terminal](https://markettrace-demo.onrender.com/terminal)** · [System architecture](https://markettrace-demo.onrender.com/engineering) · [API status](https://markettrace-demo.onrender.com/api/v1/system/status)
+**[Replay a market-data failure](https://markettrace-demo.onrender.com/replay)** · **[Run the Canvas benchmark](https://markettrace-demo.onrender.com/benchmarks)** · [Streaming terminal](https://markettrace-demo.onrender.com/terminal) · [Engineering workspaces](https://markettrace-demo.onrender.com/workspaces)
 
 ### Engineering highlights
 
-- Rebuilds order books from REST snapshots and WebSocket updates using fixed-point arithmetic. A missing update invalidates the book and triggers resynchronisation.
+- **Deterministic replay.** A browser worker restores an order-book checkpoint and applies events through the selected position. Step through a sequence gap, inspect the withheld book, and seek to the recovered sequence.
+- **Measured Canvas performance.** On an Apple M4 with headless Chromium, the 100,000-candle workload dropped from 31.6 ms to 0.5 ms p95 main-thread work with visible-window projection. Both strategies drew the same 96 candles. The benchmark lab exports raw timings.
+- **Recovery demonstrated.** A controlled local Redis restart closed the old WebSocket with code 1013. A fresh subscription received a newer verified book after 1.33 seconds.
 - Distributes fresh snapshots through Redis and a NestJS WebSocket gateway. The terminal shows snapshot age and feed status so stale data is visible.
-- Uses a custom Canvas candlestick chart, SVG depth visualisation, and virtualised order-book rows in Vue 3 and TypeScript.
-- Covers exchange message parsing, invalid books, reconnects, and browser behaviour with Vitest and Playwright. The backend includes optional sampled recordings and an incident outbox in PostgreSQL.
-
-Historical replay and documented performance benchmarks are planned.
+- Stores bounded synthetic captures and command audit history in PostgreSQL. The public observatory shows dependency health and WebSocket activity. [Inspect operations](https://markettrace-demo.onrender.com/observability)
 
 ## Selected completed work
 
